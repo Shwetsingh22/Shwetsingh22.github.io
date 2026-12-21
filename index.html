@@ -4,148 +4,170 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shwet Singh | Full Stack MERN Developer</title>
-    <meta name="description" content="Portfolio of Shwet Singh, a Full Stack MERN developer. Projects: SGSU Smart AI and NutriTrack.">
-    <meta name="theme-color" content="#0c0c12">
+    <meta name="description" content="Shwet Singh is a Full Stack MERN developer. Projects: SGSU Smart AI and NutriTrack, both live on the web.">
+    <meta name="theme-color" content="#0a0c10">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div id="loader" aria-hidden="true"><p class="loader-name">Shwet Singh</p><p class="loader-count"><span id="count">0</span>%</p></div>
+    <div id="loader" aria-hidden="true"><p class="loader-name">Shwet Singh</p><div class="loader-line"><span id="loaderFill"></span></div></div>
     <div id="progress" aria-hidden="true"></div>
+    <div id="spot" aria-hidden="true"></div>
     <canvas id="scene" aria-hidden="true"></canvas>
 
-    <header class="nav">
-        <a href="#top" class="brand">Shwet Singh</a>
-        <div class="nav-right">
-            <button class="motion" id="motionBtn" aria-pressed="false"><i class="fa-solid fa-pause"></i> <span>Pause motion</span></button>
-            <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
+    <header class="nav" id="nav">
+        <div class="nav-inner">
+            <a href="#top" class="brand">Shwet Singh</a>
+            <nav class="links" aria-label="Main">
+                <a href="#about" class="navLink">About</a>
+                <a href="#skills" class="navLink">Skills</a>
+                <a href="#work" class="navLink">Work</a>
+                <a href="#process" class="navLink">Process</a>
+                <a href="#contact" class="navCta">Contact</a>
+            </nav>
+            <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
         </div>
     </header>
-    <nav class="menu" id="menu" aria-label="Main"><a href="#top">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Work</a><a href="#contact">Contact</a>
+    <nav class="menu" id="menu" aria-label="Mobile">
+        <a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Work</a><a href="#process">Process</a><a href="#contact">Contact</a>
         <p class="menu-foot">shwet9673@gmail.com</p>
     </nav>
 
     <main id="main">
         <section class="hero" id="top">
-            <div class="hero-sticky wrap">
-                <div class="hero-col">
-                    <div class="intro" id="intro">
-                        <p class="chip"><i></i> Open to opportunities</p>
-                        <h1>Ideas in. Working apps out.</h1>
-                        <p class="tagline">I'm Shwet Singh, a Full Stack MERN developer. I build web apps that people actually use: AI chatbots, secure logins, live dashboards and clean, mobile-friendly interfaces.</p>
-                        <div class="actions">
-                            <a href="#work" class="btn primary">See the work</a>
-                            <!-- TODO: add resume.pdf to this folder -->
-                            <a href="resume.pdf" class="btn" download>Download resume</a>
-                        </div>
-                        <p class="fine">From idea to a deployed app.</p>
-                    </div>
-                    <div class="story" id="story" aria-hidden="true">
-                        <p class="story-kicker">I build every layer</p>
-                        <ul><li>Database</li><li>API</li><li>Interface</li><li>AI</li></ul>
+            <div class="wrap hero-grid">
+                <div class="hero-copy">
+                    <p class="hero-role">Full Stack MERN Developer</p>
+                    <h1 data-split>I build complete web applications, from the database to deployment.</h1>
+                    <p class="hero-lead">I'm Shwet Singh. I design the data model, build the API and craft the interface, then ship products that people can use. My recent work includes an AI-powered university assistant and a nutrition platform, both live on the web.</p>
+                    <div class="hero-actions">
+                        <a href="#work" class="btn primary">View my work</a>
+                        <!-- TODO: add resume.pdf to this folder -->
+                        <a href="resume.pdf" class="btn ghost" download><i class="fa-solid fa-download"></i> Download resume</a>
                     </div>
                 </div>
-                <p class="scroll-cue">Scroll</p>
             </div>
-        </section>
-
-        <div class="marquee" aria-hidden="true"><p class="marquee-label">Built with</p><div class="marquee-track"><span>React.js</span><i aria-hidden="true">✱</i><span>Node.js</span><i aria-hidden="true">✱</i><span>MongoDB</span><i aria-hidden="true">✱</i><span>Express.js</span><i aria-hidden="true">✱</i><span>JWT</span><i aria-hidden="true">✱</i><span>Gemini API</span><i aria-hidden="true">✱</i><span>Tailwind CSS</span><i aria-hidden="true">✱</i><span>REST APIs</span><i aria-hidden="true">✱</i><span>Git and GitHub</span><i aria-hidden="true">✱</i><span>React.js</span><i aria-hidden="true">✱</i><span>Node.js</span><i aria-hidden="true">✱</i><span>MongoDB</span><i aria-hidden="true">✱</i><span>Express.js</span><i aria-hidden="true">✱</i><span>JWT</span><i aria-hidden="true">✱</i><span>Gemini API</span><i aria-hidden="true">✱</i><span>Tailwind CSS</span><i aria-hidden="true">✱</i><span>REST APIs</span><i aria-hidden="true">✱</i><span>Git and GitHub</span><i aria-hidden="true">✱</i></div></div>
-
-        <section class="block about" id="about">
-            <div class="wrap about-grid">
-                <figure class="photo"><img src="./cropped_circle_image.png" alt="Shwet Singh"></figure>
-                <div>
-                    <p class="label">About</p>
-                    <h2>I build every layer of an app myself: the database, the API and the screens people use.</h2>
-                    <p class="muted">I work with MongoDB, Express.js, React and Node.js. I design REST APIs, protect them with JWT login, structure the database and deploy the finished app online. My latest projects are SGSU Smart AI, a university assistant powered by the Gemini API, and NutriTrack, a diet and nutrition tracker.</p>
-                    <dl class="stats">
-                        <div><dt>Full stack apps</dt><dd><b data-count="2">2</b></dd></div>
-                        <div><dt>Tools and libraries</dt><dd><b data-count="25">25</b>+</dd></div>
-                        <div><dt>Live online</dt><dd><b data-count="1">1</b></dd></div>
-                    </dl>
-                </div>
-            </div>
-        </section>
-
-        <section class="block" id="skills">
             <div class="wrap">
-                <p class="label">Skills</p>
-                <h2>Every tool here is something I have used in a real project.</h2>
-                <div class="tabs">
-                    <div class="tablist" role="tablist" aria-label="Skill groups"><button role="tab" id="tab0" aria-controls="panel0" aria-selected="true" tabindex="0">Frontend</button><button role="tab" id="tab1" aria-controls="panel1" aria-selected="false" tabindex="-1">Backend</button><button role="tab" id="tab2" aria-controls="panel2" aria-selected="false" tabindex="-1">Database and cloud</button><button role="tab" id="tab3" aria-controls="panel3" aria-selected="false" tabindex="-1">AI and documents</button><button role="tab" id="tab4" aria-controls="panel4" aria-selected="false" tabindex="-1">Tools</button></div>
-                    <div class="panels"><div role="tabpanel" id="panel0" aria-labelledby="tab0"><h3>Frontend</h3><p>Responsive interfaces with React, Vite and Tailwind, plus charts with Recharts.</p><ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>React.js</li><li>Vite</li><li>Tailwind CSS</li><li>Recharts</li><li>React Markdown</li><li>remark-gfm</li><li>Lucide React</li></ul></div><div role="tabpanel" id="panel1" aria-labelledby="tab1" hidden><h3>Backend</h3><p>REST APIs with Node and Express, JWT login with role-based access, and file uploads with Multer.</p><ul class="chips"><li>Node.js</li><li>Express.js</li><li>REST APIs</li><li>JWT authentication</li><li>Role-based access</li><li>Multer</li></ul></div><div role="tabpanel" id="panel2" aria-labelledby="tab2" hidden><h3>Database and cloud</h3><p>MongoDB for data, Cloudinary for files and Cloudflare Pages for hosting.</p><ul class="chips"><li>MongoDB</li><li>Cloudinary</li><li>Cloudflare Pages</li></ul></div><div role="tabpanel" id="panel3" aria-labelledby="tab3" hidden><h3>AI and documents</h3><p>The Gemini API for the chatbot, pdf-parse and Mammoth to read documents, jsPDF to create reports.</p><ul class="chips"><li>Google Gemini API</li><li>pdf-parse</li><li>Mammoth</li><li>jsPDF</li></ul></div><div role="tabpanel" id="panel4" aria-labelledby="tab4" hidden><h3>Tools</h3><p>The everyday tools I build and ship with.</p><ul class="chips"><li>VS Code</li><li>npm</li><li>Git</li><li>GitHub</li></ul></div></div>
+                <dl class="facts">
+                    <div><dt>Focus</dt><dd>MERN stack, REST APIs and AI integration</dd></div>
+                    <div><dt>Recent work</dt><dd>SGSU Smart AI and NutriTrack</dd></div>
+                    <div><dt>Status</dt><dd><span class="live"><i></i> Both projects live</span></dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="block alt" id="numbers">
+            <div class="wrap">
+                <dl class="metrics">
+                    <div class="reveal"><dd><b data-count="2">2</b></dd><dt>Full stack projects, both live</dt></div>
+                    <div class="reveal"><dd><b data-count="3">3</b></dd><dt>User roles in SGSU Smart AI</dt></div>
+                    <div class="reveal"><dd><b data-count="25">25</b>+</dd><dt>Tools and libraries used</dt></div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="block" id="about">
+            <div class="wrap about-grid">
+                <figure class="portrait reveal"><img src="./cropped_circle_image.png" alt="Portrait of Shwet Singh"></figure>
+                <div>
+                    <p class="label reveal">About</p>
+                    <h2 class="reveal">I like owning a product from the first schema to the final deploy.</h2>
+                    <p class="body reveal">I'm a Full Stack developer working with MongoDB, Express.js, React and Node.js. I care about the parts users never notice but always feel: clean API design, secure authentication, sensible data models and code that stays easy to maintain.</p>
+                    <p class="body reveal">Recently I built SGSU Smart AI, a role-based university assistant powered by the Google Gemini API that answers questions from uploaded documents and analyses resumes, and NutriTrack, a nutrition tracking application with a responsive dashboard. Both are live on the web.</p>
                 </div>
+            </div>
+        </section>
+
+        <section class="block alt" id="skills">
+            <div class="wrap">
+                <p class="label reveal">Skills</p>
+                <h2 class="reveal">The tools I have used in real projects.</h2>
+                <div class="caps"><div class="cap reveal"><h3>Frontend</h3><p>Responsive interfaces with React, Vite and Tailwind, with charts built in Recharts.</p><ul class="tools"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>React.js</li><li>Vite</li><li>Tailwind CSS</li><li>Recharts</li><li>React Markdown</li><li>remark-gfm</li><li>Lucide React</li></ul></div><div class="cap reveal"><h3>Backend and APIs</h3><p>REST APIs on Node and Express, JWT authentication with role-based access, and file uploads with Multer.</p><ul class="tools"><li>Node.js</li><li>Express.js</li><li>REST APIs</li><li>JWT authentication</li><li>Role-based access</li><li>Multer</li></ul></div><div class="cap reveal"><h3>Data and cloud</h3><p>MongoDB for application data, Cloudinary for file storage and Cloudflare Pages for hosting.</p><ul class="tools"><li>MongoDB</li><li>Cloudinary</li><li>Cloudflare Pages</li></ul></div><div class="cap reveal"><h3>AI and documents</h3><p>The Gemini API for the chatbot, pdf-parse and Mammoth to read documents, and jsPDF to generate reports.</p><ul class="tools"><li>Google Gemini API</li><li>pdf-parse</li><li>Mammoth</li><li>jsPDF</li></ul></div><div class="cap reveal"><h3>Tooling</h3><p>The everyday tools I develop and ship with.</p><ul class="tools"><li>VS Code</li><li>npm</li><li>Git</li><li>GitHub</li></ul></div></div>
             </div>
         </section>
 
         <section class="block" id="work">
             <div class="wrap">
-                <p class="label">Selected work</p>
-                <h2>Two full stack apps, designed and built from scratch.</h2>
-                <div class="acc-list">
-                <article class="acc work open">
-                    <button class="acc-head" aria-expanded="true" aria-controls="w1">
-                        <span class="work-title">SGSU Smart AI</span><span class="work-tag">AI-powered full stack</span><span class="plus" aria-hidden="true"></span>
-                    </button>
-                    <div class="acc-body" id="w1"><div class="acc-inner">
-                        <div class="work-grid">
-                            <div><p class="lead">An AI-powered university assistant that helps students, faculty, administrators and visitors find academic information and support through an intelligent chatbot. It has role-based login, personal dashboards, document-based knowledge support and an AI Resume Analyzer.</p><h4>Key features</h4><ul class="features"><li>AI university chatbot powered by Google Gemini</li><li>Separate student, faculty and administrator experiences</li><li>Secure login with JWT and role-based access</li><li>Dashboards with attendance, exam and assignment charts</li><li>Academic notices and study-material management</li><li>Document upload with knowledge-based AI answers</li><li>AI Resume Analyzer with score and ATS check</li><li>Downloadable resume reports in PDF</li></ul></div>
-                            <aside><h4>Tech stack</h4><dl class="stack"><div><dt>Frontend</dt><dd>React.js, Vite, JavaScript</dd></div><div><dt>Styling</dt><dd>CSS, Tailwind CSS</dd></div><div><dt>Backend</dt><dd>Node.js, Express.js</dd></div><div><dt>Database</dt><dd>MongoDB</dd></div><div><dt>Authentication</dt><dd>JWT</dd></div><div><dt>AI integration</dt><dd>Google Gemini API</dd></div><div><dt>Charts</dt><dd>Recharts</dd></div><div><dt>Document processing</dt><dd>pdf-parse, Mammoth</dd></div><div><dt>File handling</dt><dd>Multer, Cloudinary</dd></div><div><dt>PDF generation</dt><dd>jsPDF</dd></div><div><dt>Other libraries</dt><dd>React Markdown, remark-gfm, Lucide React</dd></div><div><dt>Development tools</dt><dd>VS Code, npm, Git, GitHub</dd></div></dl></aside>
-                        </div>
-                        <div class="work-links">
-                            <!-- TODO: change to this project's GitHub repo link -->
-                            <a class="pill" href="https://github.com/Shwetsingh22" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Code</a>
-                        </div>
-                    </div></div>
-                </article>
-                <article class="acc work">
-                    <button class="acc-head" aria-expanded="false" aria-controls="w2">
-                        <span class="work-title">NutriTrack</span><span class="work-tag">Full stack, live online</span><span class="plus" aria-hidden="true"></span>
-                    </button>
-                    <div class="acc-body" id="w2"><div class="acc-inner">
-                        <div class="work-grid">
-                            <div><p class="lead">A personalized diet and nutrition app that helps users plan daily meals, build healthy eating habits and track their nutrition goals from one interactive dashboard.</p><h4>Key features</h4><ul class="features"><li>Personalized diet and nutrition dashboard</li><li>Daily meal and food checklist</li><li>User registration and account management</li><li>Daily nutrition routine tracking</li><li>Progress monitoring</li><li>Responsive on desktop and mobile</li></ul></div>
-                            <aside><h4>Tech stack</h4><dl class="stack"><div><dt>Frontend</dt><dd>React.js, JavaScript</dd></div><div><dt>Backend</dt><dd>Node.js, Express.js</dd></div><div><dt>Database</dt><dd>MongoDB</dd></div><div><dt>Styling</dt><dd>CSS</dd></div><div><dt>API</dt><dd>REST APIs</dd></div><div><dt>Hosting</dt><dd>Cloudflare Pages</dd></div><div><dt>Development tools</dt><dd>VS Code, npm, Git, GitHub</dd></div></dl></aside>
-                        </div>
-                        <div class="work-links">
-                            <!-- TODO: change to this project's GitHub repo link -->
-                            <a class="pill" href="https://github.com/Shwetsingh22" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Code</a>
-                            <!-- TODO: paste your live NutriTrack link -->
-                            <a class="pill" href="#" target="_blank" rel="noopener">Live demo <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                        </div>
-                    </div></div>
-                </article>
+                <p class="label reveal">Selected work</p>
+                <h2 class="reveal">Two full stack products, both live.</h2>
+                <div class="projects">
+            <article class="project" id="sgsu">
+                <div class="project-copy">
+                    <div class="project-meta reveal"><span class="live"><i></i> Live</span><span class="tag">AI-powered full stack</span></div>
+                    <h3 class="reveal">SGSU Smart AI</h3>
+                    <p class="lead reveal">An AI-powered university assistant that helps students, faculty, administrators and visitors find academic information and support through an intelligent chatbot. It has role-based login, personal dashboards, document-based knowledge support and an AI Resume Analyzer.</p>
+                    <ul class="features reveal"><li>AI university chatbot powered by Google Gemini</li><li>Separate student, faculty and administrator experiences</li><li>Secure login with JWT and role-based access</li><li>Dashboards with attendance, exam and assignment charts</li><li>Academic notices and study-material management</li><li>Document upload with knowledge-based AI answers</li><li>AI Resume Analyzer with score and ATS check</li><li>Downloadable resume reports in PDF</li></ul>
+                    <div class="project-actions reveal">
+                        <!-- TODO: paste the live link of SGSU Smart AI -->
+                        <a class="btn primary" href="#" target="_blank" rel="noopener">Visit live site <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        <!-- TODO: change to the GitHub repo link of SGSU Smart AI -->
+                        <a class="btn ghost" href="https://github.com/Shwetsingh22" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a>
+                    </div>
                 </div>
+                <div class="project-side reveal">
+                    <!-- TODO (optional): replace this drawn preview with a real screenshot: <img src="sgsu.png" alt="SGSU Smart AI screenshot"> -->
+                    <div class="frame tilt" aria-hidden="true"><div class="frame-bar"><i></i><i></i><i></i></div><div class="frame-body"><div class="m-side"><b></b><b></b><b></b><b></b></div><div class="m-main"><div class="m-chat"><p class="a"></p><p class="b"></p><p class="a short"></p></div><div class="m-bars"><u style="--h:46%"></u><u style="--h:72%"></u><u style="--h:58%"></u><u style="--h:88%"></u><u style="--h:64%"></u><u style="--h:78%"></u></div></div></div></div>
+                    <dl class="stack"><div><dt>Frontend</dt><dd>React.js, Vite, JavaScript</dd></div><div><dt>Styling</dt><dd>CSS, Tailwind CSS</dd></div><div><dt>Backend</dt><dd>Node.js, Express.js</dd></div><div><dt>Database</dt><dd>MongoDB</dd></div><div><dt>Authentication</dt><dd>JWT</dd></div><div><dt>AI integration</dt><dd>Google Gemini API</dd></div><div><dt>Charts</dt><dd>Recharts</dd></div><div><dt>Document processing</dt><dd>pdf-parse, Mammoth</dd></div><div><dt>File handling</dt><dd>Multer, Cloudinary</dd></div><div><dt>PDF generation</dt><dd>jsPDF</dd></div><div><dt>Other libraries</dt><dd>React Markdown, remark-gfm, Lucide React</dd></div><div><dt>Development tools</dt><dd>VS Code, npm, Git, GitHub</dd></div></dl>
+                </div>
+            </article>
+            <article class="project" id="nutritrack">
+                <div class="project-copy">
+                    <div class="project-meta reveal"><span class="live"><i></i> Live</span><span class="tag">Nutrition management platform</span></div>
+                    <h3 class="reveal">NutriTrack</h3>
+                    <p class="lead reveal">A personalized diet and nutrition app that helps users plan daily meals, build healthy eating habits and track their nutrition goals from one interactive dashboard.</p>
+                    <ul class="features reveal"><li>Personalized diet and nutrition dashboard</li><li>Daily meal and food checklist</li><li>User registration and account management</li><li>Daily nutrition routine tracking</li><li>Progress monitoring</li><li>Responsive on desktop and mobile</li></ul>
+                    <div class="project-actions reveal">
+                        <!-- TODO: paste the live link of NutriTrack -->
+                        <a class="btn primary" href="#" target="_blank" rel="noopener">Visit live site <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        <!-- TODO: change to the GitHub repo link of NutriTrack -->
+                        <a class="btn ghost" href="https://github.com/Shwetsingh22" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a>
+                    </div>
+                </div>
+                <div class="project-side reveal">
+                    <!-- TODO (optional): replace this drawn preview with a real screenshot: <img src="nutritrack.png" alt="NutriTrack screenshot"> -->
+                    <div class="frame tilt" aria-hidden="true"><div class="frame-bar"><i></i><i></i><i></i></div><div class="frame-body"><div class="m-rings"><s style="--v:72%"></s><s style="--v:48%"></s><s style="--v:86%"></s></div><div class="m-list"><p><i></i><span></span></p><p><i class="on"></i><span></span></p><p><i class="on"></i><span></span></p><p><i></i><span></span></p></div></div></div>
+                    <dl class="stack"><div><dt>Frontend</dt><dd>React.js, JavaScript</dd></div><div><dt>Backend</dt><dd>Node.js, Express.js</dd></div><div><dt>Database</dt><dd>MongoDB</dd></div><div><dt>Styling</dt><dd>CSS</dd></div><div><dt>API</dt><dd>REST APIs</dd></div><div><dt>Hosting</dt><dd>Cloudflare Pages</dd></div><div><dt>Development tools</dt><dd>VS Code, npm, Git, GitHub</dd></div></dl>
+                </div>
+            </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="block alt" id="process">
+            <div class="wrap">
+                <p class="label reveal">Process</p>
+                <h2 class="reveal">How I build.</h2>
+                <ol class="steps"><li class="step reveal"><span class="n">1</span><h3>Understand</h3><p>Define who uses the product, what they need to get done and which data is involved.</p></li><li class="step reveal"><span class="n">2</span><h3>Model</h3><p>Design the database schema and the API before building any screens.</p></li><li class="step reveal"><span class="n">3</span><h3>Build</h3><p>Implement the interface and the server together, with secure login built in from the start.</p></li><li class="step reveal"><span class="n">4</span><h3>Ship</h3><p>Deploy, test on real devices and keep improving after launch.</p></li></ol>
             </div>
         </section>
 
         <section class="block" id="faq">
-            <div class="wrap faq-wrap">
-                <div><p class="label">Questions</p><h2>Quick answers for recruiters.</h2></div>
-                <div class="acc-list"><article class="acc faq"><button class="acc-head" aria-expanded="false" aria-controls="f0"><span class="work-title">What do you work with?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f0"><div class="acc-inner"><p>The MERN stack: MongoDB, Express.js, React and Node.js, plus JWT login, REST APIs and the Gemini API for AI features.</p></div></div></article><article class="acc faq"><button class="acc-head" aria-expanded="false" aria-controls="f1"><span class="work-title">Do you build the backend as well as the screens?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f1"><div class="acc-inner"><p>Yes. In both of my projects I designed the database, wrote the API and built the interface myself.</p></div></div></article><article class="acc faq"><button class="acc-head" aria-expanded="false" aria-controls="f2"><span class="work-title">Have you built anything with AI?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f2"><div class="acc-inner"><p>SGSU Smart AI is a university assistant powered by the Google Gemini API. It answers from uploaded documents and includes an AI Resume Analyzer.</p></div></div></article><article class="acc faq"><button class="acc-head" aria-expanded="false" aria-controls="f3"><span class="work-title">Is any of your work live?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f3"><div class="acc-inner"><p>NutriTrack is hosted online on Cloudflare Pages. The code for both projects is on my GitHub.</p></div></div></article><article class="acc faq"><button class="acc-head" aria-expanded="false" aria-controls="f4"><span class="work-title">How can I reach you?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f4"><div class="acc-inner"><p>Email me at shwet9673@gmail.com or use the form below. I reply within 24 to 48 hours.</p></div></div></article></div>
+            <div class="wrap faq-grid">
+                <div><p class="label reveal">Questions</p><h2 class="reveal">Quick answers.</h2></div>
+                <div class="acc-list"><article class="acc reveal"><button class="acc-head" aria-expanded="false" aria-controls="f0"><span>What do you work with?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f0"><div class="acc-inner"><p>The MERN stack: MongoDB, Express.js, React and Node.js, along with JWT authentication, REST APIs and the Google Gemini API for AI features.</p></div></div></article><article class="acc reveal"><button class="acc-head" aria-expanded="false" aria-controls="f1"><span>Do you build the backend as well as the interface?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f1"><div class="acc-inner"><p>Yes. In both of my projects I designed the database, wrote the API and built the interface myself.</p></div></div></article><article class="acc reveal"><button class="acc-head" aria-expanded="false" aria-controls="f2"><span>Have you built anything with AI?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f2"><div class="acc-inner"><p>SGSU Smart AI is a university assistant powered by the Google Gemini API. It answers from uploaded documents and includes an AI Resume Analyzer with ATS scoring.</p></div></div></article><article class="acc reveal"><button class="acc-head" aria-expanded="false" aria-controls="f3"><span>Are your projects live?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f3"><div class="acc-inner"><p>Yes. SGSU Smart AI and NutriTrack are both live on the web, and the code for each is on my GitHub.</p></div></div></article><article class="acc reveal"><button class="acc-head" aria-expanded="false" aria-controls="f4"><span>How can I reach you?</span><span class="plus" aria-hidden="true"></span></button><div class="acc-body" id="f4"><div class="acc-inner"><p>Email shwet9673@gmail.com or use the form below. I reply within 24 to 48 hours.</p></div></div></article></div>
             </div>
         </section>
 
-        <section class="block contact" id="contact">
+        <section class="block alt contact" id="contact">
             <div class="wrap contact-grid">
                 <div>
-                    <p class="label">Contact</p>
-                    <h2>Have a role or a project? Let's talk.</h2>
-                    <p class="muted">Send me the details and I will come back within 24 to 48 hours.</p>
-                    <p class="reach"><i class="fa-solid fa-envelope"></i> <a href="mailto:shwet9673@gmail.com">shwet9673@gmail.com</a></p>
-                    <p class="reach"><i class="fa-brands fa-github"></i> <a href="https://github.com/Shwetsingh22" target="_blank" rel="noopener">github.com/Shwetsingh22</a></p>
+                    <p class="label reveal">Contact</p>
+                    <h2 class="reveal">Let's build something dependable.</h2>
+                    <p class="body reveal">Have a role, a project or a question? Send me the details and I will reply within 24 to 48 hours.</p>
+                    <p class="reach reveal"><i class="fa-solid fa-envelope"></i> <a href="mailto:shwet9673@gmail.com">shwet9673@gmail.com</a></p>
+                    <p class="reach reveal"><i class="fa-brands fa-github"></i> <a href="https://github.com/Shwetsingh22" target="_blank" rel="noopener">github.com/Shwetsingh22</a></p>
                     <!-- TODO: put your real LinkedIn link -->
-                    <p class="reach"><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/YOUR-LINKEDIN-NAME" target="_blank" rel="noopener">LinkedIn</a></p>
+                    <p class="reach reveal"><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/YOUR-LINKEDIN-NAME" target="_blank" rel="noopener">LinkedIn</a></p>
                 </div>
-                <form class="form" id="contactForm" action="https://formsubmit.co/ajax/shwet9673@gmail.com" method="POST">
+                <form class="form reveal" id="contactForm" action="https://formsubmit.co/ajax/shwet9673@gmail.com" method="POST">
                     <input type="hidden" name="_subject" value="New message from your portfolio">
-                    <label for="name">Name</label><input type="text" id="name" name="name" required>
-                    <label for="email">Email</label><input type="email" id="email" name="email" required>
+                    <label for="name">Name</label><input type="text" id="name" name="name" autocomplete="name" required>
+                    <label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required>
                     <label for="message">Message</label><textarea id="message" name="message" rows="5" required></textarea>
                     <button type="submit" id="sendBtn" class="btn primary">Send message</button>
                     <p id="formStatus" role="status"></p>
@@ -156,10 +178,10 @@
 
     <footer class="footer">
         <div class="wrap foot-row">
-            <p>© <span id="year"></span> Shwet Singh</p>
-            <a href="#top">Back to top</a>
+            <p>© <span id="year"></span> Shwet Singh. Full Stack MERN Developer.</p>
+            <p class="foot-links"><a href="https://github.com/Shwetsingh22" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/YOUR-LINKEDIN-NAME" target="_blank" rel="noopener">LinkedIn</a><a href="mailto:shwet9673@gmail.com">Email</a><a href="#top">Back to top</a></p>
         </div>
-        <p class="giant" aria-hidden="true">Shwet Singh</p>
+        <p class="wordmark" aria-hidden="true">Shwet Singh</p>
     </footer>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
