@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shwet Singh | Full Stack MERN Developer</title>
+    <meta name="description" content="Portfolio of Shwet Singh, a Full Stack MERN developer building web apps with MongoDB, Express, React and Node.js.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <a href="#top" class="navbarHeading">Shwet Singh</a>
+        <nav class="iconSectionContainer">
+            <a href="#skills" class="navLink">Skills</a>
+            <a href="#projects" class="navLink">Projects</a>
+            <a href="https://github.com/Shwetsingh22" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+            <!-- TODO: put your real LinkedIn link below -->
+            <a href="https://www.linkedin.com/in/YOUR-LINKEDIN-NAME" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            <button id="themeToggle" class="themeBtn" aria-label="Switch light or dark theme"><i class="fa-solid fa-moon"></i></button>
+            <a href="#contact" class="emailBtn">Contact me</a>
+        </nav>
+    </header>
+
+    <main id="top">
+
+        <!-- Intro -->
+        <section class="intro-section">
+            <div class="intro-section-content">
+                <h1>Hi, I'm Shwet 👋</h1>
+                <p class="role">Full Stack MERN Developer</p>
+                <p>I build responsive web apps with MongoDB, Express.js, React and Node.js. I design REST APIs, secure logins, clean interfaces and database structures, then deploy the finished app online. I like solving real problems with clean, maintainable code.</p>
+                <ul class="badges">
+                    <li>MERN Stack</li><li>AI integration with Gemini</li><li>REST APIs and JWT login</li>
+                </ul>
+                <div class="links">
+                    <a href="#projects" class="primary"><i class="fa-solid fa-laptop-code"></i> <span>View projects</span></a>
+                    <!-- TODO: add your resume PDF to this folder and name it resume.pdf -->
+                    <a href="resume.pdf" download><i class="fa-solid fa-download"></i> <span>Download resume</span></a>
+                    <a href="#contact"><i class="fa-solid fa-envelope"></i> <span>Contact</span></a>
+                </div>
+            </div>
+            <div class="profile-image">
+                <img src="./cropped_circle_image.png" alt="Shwet Singh smiling in front of an old stone tower">
+            </div>
+        </section>
+
+        <!-- Skills -->
+        <section class="skillsSection" id="skills">
+            <h2>Skills</h2>
+            <p>Every tool below is something I have used in a real project.</p>
+            <div class="skill-groups">
+                <div class="skill-group"><h3>Frontend</h3><ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>React.js</li><li>Vite</li><li>Tailwind CSS</li><li>Recharts</li><li>React Markdown</li><li>remark-gfm</li><li>Lucide React</li></ul></div>
+                <div class="skill-group"><h3>Backend</h3><ul class="chips"><li>Node.js</li><li>Express.js</li><li>REST APIs</li><li>JWT authentication</li><li>Role-based access</li><li>Multer</li></ul></div>
+                <div class="skill-group"><h3>Database and cloud</h3><ul class="chips"><li>MongoDB</li><li>Cloudinary</li><li>Cloudflare Pages</li></ul></div>
+                <div class="skill-group"><h3>AI and documents</h3><ul class="chips"><li>Google Gemini API</li><li>pdf-parse</li><li>Mammoth</li><li>jsPDF</li></ul></div>
+                <div class="skill-group"><h3>Tools</h3><ul class="chips"><li>VS Code</li><li>npm</li><li>Git</li><li>GitHub</li></ul></div>
+            </div>
+        </section>
+
+        <!-- Projects (TODO: replace with your real projects) -->
+        <section class="projectsSection" id="projects">
+            <h2>Projects</h2>
+            <p class="section-sub">Two full stack apps I designed and built from scratch.</p>
+            <div class="project-grid">
+                <article class="project-card">
+                    <div class="project-head"><h3>SGSU Smart AI</h3><span class="badge">AI-powered full stack</span></div>
+                    <p class="lead">An AI-powered university assistant that helps students, faculty, administrators and visitors find academic information and support through an intelligent chatbot. It has role-based login, personal dashboards, document-based knowledge support and an AI Resume Analyzer.</p>
+                    <h4>Key features</h4>
+                    <ul class="feature-list"><li>AI university chatbot powered by Google Gemini</li><li>Separate student, faculty and administrator experiences</li><li>Secure login with JWT and role-based access</li><li>Dashboards with attendance, exam and assignment charts</li><li>Academic notices and study-material management</li><li>Document upload with knowledge-based AI answers</li><li>AI Resume Analyzer with score and ATS check</li><li>Downloadable resume reports in PDF</li></ul>
+                    <ul class="tags"><li>React.js</li><li>Node.js</li><li>MongoDB</li><li>Gemini API</li><li>JWT</li><li>Tailwind CSS</li></ul>
+                    <details><summary>See the full tech stack</summary><dl class="stack"><div><dt>Frontend</dt><dd>React.js, Vite, JavaScript</dd></div><div><dt>Styling</dt><dd>CSS, Tailwind CSS</dd></div><div><dt>Backend</dt><dd>Node.js, Express.js</dd></div><div><dt>Database</dt><dd>MongoDB</dd></div><div><dt>Authentication</dt><dd>JWT</dd></div><div><dt>AI integration</dt><dd>Google Gemini API</dd></div><div><dt>Charts</dt><dd>Recharts</dd></div><div><dt>Document processing</dt><dd>pdf-parse, Mammoth</dd></div><div><dt>File handling</dt><dd>Multer, Cloudinary</dd></div><div><dt>PDF generation</dt><dd>jsPDF</dd></div><div><dt>Other libraries</dt><dd>React Markdown, remark-gfm, Lucide React</dd></div><div><dt>Development tools</dt><dd>VS Code, npm, Git, GitHub</dd></div></dl></details>
+                    <div class="project-links">
+                        <!-- TODO: change # to your project's GitHub repo link -->
+                        <a href="https://github.com/Shwetsingh22" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Code</a>
+                        
+                    </div>
+                </article>
+                <article class="project-card">
+                    <div class="project-head"><h3>NutriTrack</h3><span class="badge">Full stack, live online</span></div>
+                    <p class="lead">A personalized diet and nutrition app that helps users plan daily meals, build healthy eating habits and track their nutrition goals from one interactive dashboard.</p>
+                    <h4>Key features</h4>
+                    <ul class="feature-list"><li>Personalized diet and nutrition dashboard</li><li>Daily meal and food checklist</li><li>User registration and account management</li><li>Daily nutrition routine tracking</li><li>Progress monitoring</li><li>Responsive on desktop and mobile</li></ul>
+                    <ul class="tags"><li>React.js</li><li>Node.js</li><li>Express.js</li><li>MongoDB</li><li>REST APIs</li><li>CSS</li></ul>
+                    <details><summary>See the full tech stack</summary><dl class="stack"><div><dt>Frontend</dt><dd>React.js, JavaScript</dd></div><div><dt>Backend</dt><dd>Node.js, Express.js</dd></div><div><dt>Database</dt><dd>MongoDB</dd></div><div><dt>Styling</dt><dd>CSS</dd></div><div><dt>API</dt><dd>REST APIs</dd></div><div><dt>Hosting</dt><dd>Cloudflare Pages</dd></div><div><dt>Development tools</dt><dd>VS Code, npm, Git, GitHub</dd></div></dl></details>
+                    <div class="project-links">
+                        <!-- TODO: change # to your project's GitHub repo link -->
+                        <a href="https://github.com/Shwetsingh22" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> Code</a>
+                        <!-- TODO: change # to your live NutriTrack link (Cloudflare Pages) --><a href="#" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live demo</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="contact-section" id="contact">
+            <h2>Contact</h2>
+            <div class="contact-content-container">
+                <div class="contact-text-content">
+                    <p>Have a project, a job opening or a question? Send me a message with the details and I will reply within 24 to 48 hours.</p>
+                    <p class="direct-mail"><i class="fa-solid fa-envelope"></i> <a href="mailto:shwet9673@gmail.com">shwet9673@gmail.com</a></p>
+                </div>
+                <form class="contact-form-content" id="contactForm" action="https://formsubmit.co/ajax/shwet9673@gmail.com" method="POST">
+                    <input type="hidden" name="_subject" value="New message from your portfolio">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="6" required></textarea>
+
+                    <button type="submit" id="sendBtn">Send message</button>
+                    <p id="formStatus" role="status"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">© <span id="year"></span> Shwet Singh</footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
