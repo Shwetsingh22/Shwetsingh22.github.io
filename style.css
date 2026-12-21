@@ -306,3 +306,13 @@ summary { cursor: pointer; font-weight: 600; color: var(--accent); }
 .direct-mail a { color: var(--accent); text-decoration: none; }
 
 @media (max-width: 600px) { .project-card { padding: 22px; } .project-head h3 { font-size: 22px; } }
+
+.tagline { font-size: 18px; font-weight: 500; max-width: 52ch; margin-bottom: 14px; }
+
+/* Keep the profile photo a perfect circle, even if the file is not square */
+.profile-image img {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 50% 45%;
+    display: block;
+}
