@@ -1,6 +1,8 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+let motionPaused = reduceMotion;
 
-/* ---------- 1. Loader (counts to 100, then slides away) ---------- */
+/* 1. Loader */
 const loader = document.getElementById("loader");
 const countEl = document.getElementById("count");
 let loaderGone = false;
@@ -10,140 +12,194 @@ function hideLoader() {
     loader.classList.add("done");
     setTimeout(() => loader.remove(), 900);
 }
-if (reduceMotion) {
-    hideLoader();
-} else {
-    const start = performance.now();
+if (reduceMotion) hideLoader();
+else {
+    const t0 = performance.now();
     (function tick(now) {
-        const p = Math.min((now - start) / 900, 1);
+        const p = clamp((now - t0) / 900);
         countEl.textContent = Math.round(p * 100);
         if (p < 1) requestAnimationFrame(tick); else setTimeout(hideLoader, 150);
-    })(start);
-    setTimeout(hideLoader, 2500); // safety: never get stuck
+    })(t0);
+    setTimeout(hideLoader, 2500);
 }
 
-/* ---------- 2. Mobile menu ---------- */
+/* 2. Menu overlay and pause-motion button */
 const menu = document.getElementById("menu");
 const menuBtn = document.getElementById("menuBtn");
 function setMenu(open) {
     menu.classList.toggle("open", open);
+    document.body.classList.toggle("lock", open);
     menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+    menuBtn.firstElementChild.textContent = open ? "Close" : "Menu";
 }
 menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
 menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-/* ---------- 3. The 3D tech stack (Three.js) ---------- */
-const stage = document.getElementById("stage");
+const motionBtn = document.getElementById("motionBtn");
+function setMotion(paused) {
+    motionPaused = paused;
+    document.body.classList.toggle("paused", paused);
+    motionBtn.setAttribute("aria-pressed", String(paused));
+    motionBtn.innerHTML = paused ? '<i class="fa-solid fa-play"></i> <span>Resume motion</span>' : '<i class="fa-solid fa-pause"></i> <span>Pause motion</span>';
+}
+motionBtn.addEventListener("click", () => setMotion(!motionPaused));
+if (reduceMotion) setMotion(true);
+
+/* 3. Scroll progress, hero story, 3D */
+const hero = document.getElementById("top");
+const intro = document.getElementById("intro");
+const story = document.getElementById("story");
+const storyItems = story.querySelectorAll("li");
+const bar = document.getElementById("progress");
 const canvas = document.getElementById("scene");
+
 let renderer = null;
 try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch (e) { renderer = null; }
 
-if (!renderer) {
-    stage.querySelector(".stage-hint").textContent = "3D is not supported on this device";
-} else {
-    const INK = "#14122b";
+let heroP = 0; // 0 at the top of the hero, 1 when you leave it
+function readScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+    const range = Math.max(hero.offsetHeight - window.innerHeight, 1);
+    heroP = clamp(window.scrollY / range);
+    const introO = clamp(1 - heroP * 2.4);
+    const storyO = clamp((heroP - 0.4) * 3) * clamp((1 - heroP) * 6 + 0.2);
+    intro.style.opacity = introO;
+    intro.style.pointerEvents = introO < 0.3 ? "none" : "auto";
+    intro.style.visibility = introO <= 0 ? "hidden" : "visible";
+    story.style.opacity = storyO;
+    storyItems.forEach((li, i) => li.style.setProperty("--o", clamp((heroP - (0.42 + i * 0.1)) * 8) * 0.8 + 0.2));
+}
+window.addEventListener("scroll", readScroll, { passive: true });
+window.addEventListener("resize", readScroll);
+readScroll();
+
+if (renderer) {
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-    const sun = new THREE.DirectionalLight(0xffffff, 0.7);
-    sun.position.set(4, 8, 6);
-    scene.add(sun);
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.z = 10;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(22.5)) * 10;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const l1 = new THREE.PointLight(0x7c6cff, 2.4, 40); l1.position.set(5, 4, 6);
+    const l2 = new THREE.PointLight(0xffd23f, 2.0, 40); l2.position.set(-5, -3, 5);
+    scene.add(l1, l2);
 
-    const tower = new THREE.Group();
-    scene.add(tower);
+    const knotMat = new THREE.MeshStandardMaterial({ color: 0x7c6cff, metalness: 0.55, roughness: 0.28 });
+    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1, 0.34, 220, 30, 2, 3), knotMat);
+    const wire = new THREE.Mesh(new THREE.TorusKnotGeometry(1.0, 0.345, 90, 12, 2, 3), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.1 }));
+    const rig = new THREE.Group();
+    rig.add(knot, wire);
+    scene.add(rig);
 
-    const layers = [
-        ["React.js", "#ffd23f"],
-        ["Node + Express", "#cfc4ff"],
-        ["MongoDB", "#ff6b57"],
-        ["Gemini AI + JWT", "#ffffff"]
-    ];
-    const H = 0.62, W = 3.2, GAP = 0.14;
-
-    function sideMaterial(label, color) {
-        const c = document.createElement("canvas");
-        c.width = 1024; c.height = 200;
-        const g = c.getContext("2d");
-        g.fillStyle = color;
-        g.fillRect(0, 0, c.width, c.height);
-        g.fillStyle = INK;
-        g.font = "800 112px Arial, sans-serif";
-        g.textAlign = "center";
-        g.textBaseline = "middle";
-        g.fillText(label, c.width / 2, c.height / 2 + 6);
-        return new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c) });
-    }
-
-    const slabs = layers.map(([label, color], i) => {
-        const flat = new THREE.MeshLambertMaterial({ color });
-        const side = sideMaterial(label, color);
-        const geo = new THREE.BoxGeometry(W, H, W);
-        const mesh = new THREE.Mesh(geo, [side, side, flat, flat, side, side]);
-        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x14122b })));
-        const baseY = ((layers.length - 1) / 2 - i) * (H + GAP);
-        mesh.userData.baseY = baseY;
-        mesh.position.y = baseY;
-        tower.add(mesh);
-        return mesh;
+    const orbiters = [0xffd23f, 0xff6b57, 0xcfc4ff, 0x57e39b].map((color, i) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 16), new THREE.MeshBasicMaterial({ color }));
+        m.userData = { a: (i / 4) * Math.PI * 2, r: 2 + i * 0.25, sp: 0.5 + i * 0.15, tilt: i * 0.5 };
+        scene.add(m);
+        return m;
     });
 
-    // playful floating shapes
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.2, 16, 40), new THREE.MeshLambertMaterial({ color: 0xffd23f }));
-    ring.position.set(-3, 1.8, 0.5);
-    const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshLambertMaterial({ color: 0xff6b57 }));
-    gem.position.set(3, -1.6, 0.8);
-    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshLambertMaterial({ color: 0xcfc4ff }));
-    cube.position.set(2.8, 2.2, -0.5);
-    scene.add(ring, gem, cube);
+    const n = window.innerWidth < 700 ? 350 : 900;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 24; pos[i * 3 + 1] = (Math.random() - 0.5) * 16; pos[i * 3 + 2] = Math.random() * 10 - 8; }
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x9fa0ff, size: 0.03, transparent: true, opacity: 0.6 })));
 
     function resize() {
-        const w = stage.clientWidth, h = stage.clientHeight;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        // pull the camera back on narrow stages so the whole tower always fits
-        camera.position.set(0, 3.4, Math.max(15, 15 * (1.15 / camera.aspect)));
-        camera.lookAt(0, 0, 0);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2));
+        renderer.setSize(window.innerWidth, window.innerHeight, false);
+        camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
     }
-    new ResizeObserver(resize).observe(stage);
+    window.addEventListener("resize", resize);
     resize();
 
-    let mx = 0, my = 0, visible = true;
-    stage.addEventListener("mousemove", (e) => {
-        const r = stage.getBoundingClientRect();
-        mx = (e.clientX - r.left) / r.width - 0.5;
-        my = (e.clientY - r.top) / r.height - 0.5;
-    });
-    stage.addEventListener("mouseleave", () => { mx = 0; my = 0; });
-    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(stage);
+    let mx = 0, my = 0, t = 0;
+    window.addEventListener("mousemove", (e) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; });
+    const colorA = new THREE.Color(0x7c6cff), colorB = new THREE.Color(0xff6b57);
 
-    let spin = 0;
     function frame() {
         requestAnimationFrame(frame);
-        if (!visible) return;
-        if (!reduceMotion) spin += 0.006;
-        // scroll explodes the stack apart, then it closes again when you scroll back
-        const p = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.8), 0), 1);
-        slabs.forEach((s, i) => { s.position.y = s.userData.baseY * (1 + p * 0.9); });
-        tower.rotation.y += ((spin + mx * 1.4) - tower.rotation.y) * 0.08;
-        tower.rotation.x += (my * 0.3 - tower.rotation.x) * 0.08;
-        ring.rotation.x += 0.012; ring.rotation.y += 0.008;
-        gem.rotation.y += 0.015; gem.rotation.x += 0.01;
-        cube.rotation.x += 0.01; cube.rotation.z += 0.012;
+        const heroBottom = hero.getBoundingClientRect().bottom;
+        const alpha = clamp(heroBottom / (window.innerHeight * 0.7));
+        canvas.style.opacity = alpha;
+        if (alpha <= 0) return; // nothing to draw once the hero is gone
+        if (!motionPaused) t += 0.01;
+
+        const w = window.innerWidth, h = window.innerHeight, mobile = w < 1000;
+        const fx = mobile ? 0.5 : 0.74 - heroP * 0.12, fy = mobile ? 0.84 - heroP * 0.1 : 0.5;
+        const upp = (2 * halfH) / h;
+        const diameterPx = mobile ? Math.min(w * 0.66, h * 0.3) : Math.min(w * 0.4, h * 0.64);
+        rig.position.set((fx * 2 - 1) * halfH * camera.aspect, -(fy * 2 - 1) * halfH, 0);
+        rig.scale.setScalar(((diameterPx * upp) / 3.4) * (1 + heroP * 0.3));
+
+        const targetY = heroP * Math.PI * 2 + t * 0.6 + mx * 0.8;
+        const targetX = heroP * 0.9 + my * 0.5;
+        rig.rotation.y += (targetY - rig.rotation.y) * 0.08;
+        rig.rotation.x += (targetX - rig.rotation.x) * 0.08;
+        knotMat.color.copy(colorA).lerp(colorB, heroP);
+
+        orbiters.forEach((o) => {
+            const d = o.userData, a = d.a + t * d.sp;
+            const s = rig.scale.x;
+            o.position.set(rig.position.x + Math.cos(a) * d.r * s, rig.position.y + Math.sin(a * 1.3 + d.tilt) * 0.9 * s, Math.sin(a) * d.r * s);
+        });
         renderer.render(scene, camera);
     }
     frame();
+} else {
+    canvas.remove();
 }
 
-/* ---------- 4. Project cards rise into view ---------- */
-const revealer = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); } });
-}, { threshold: 0.12 });
-document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
+/* 4. Skill tabs */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(i) {
+    tabs.forEach((tab, k) => {
+        const on = k === i;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+    });
+    tabs[i].focus();
+}
+tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => selectTab(i));
+    tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); selectTab((i + 1) % tabs.length); }
+        if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); selectTab((i - 1 + tabs.length) % tabs.length); }
+    });
+});
 
-/* ---------- 5. Contact form (sends to your Gmail) ---------- */
+/* 5. Accordions (projects and questions) */
+document.querySelectorAll(".acc-head").forEach((head) => {
+    head.addEventListener("click", () => {
+        const acc = head.closest(".acc");
+        const open = !acc.classList.contains("open");
+        acc.classList.toggle("open", open);
+        head.setAttribute("aria-expanded", String(open));
+    });
+});
+
+/* 6. Count-up numbers */
+const counters = document.querySelectorAll("[data-count]");
+const countObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target, end = Number(el.dataset.count);
+        countObs.unobserve(el);
+        if (reduceMotion) return;
+        const t0 = performance.now();
+        (function step(now) {
+            const p = clamp((now - t0) / 1200);
+            el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+        })(t0);
+    });
+}, { threshold: 0.6 });
+counters.forEach((el) => countObs.observe(el));
+
+/* 7. Contact form (sends to your Gmail) */
 const form = document.getElementById("contactForm");
 const statusText = document.getElementById("formStatus");
 const sendBtn = document.getElementById("sendBtn");
@@ -166,12 +222,4 @@ form.addEventListener("submit", async (event) => {
     sendBtn.textContent = "Send message";
 });
 
-/* ---------- 6. Nav highlight and footer year ---------- */
-const navLinks = document.querySelectorAll(".navLink:not(.cta)");
-const watcher = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-        if (entry.isIntersecting) navLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + entry.target.id));
-    });
-}, { rootMargin: "-40% 0px -55% 0px" });
-document.querySelectorAll("#about, #skills, #projects").forEach((s) => watcher.observe(s));
 document.getElementById("year").textContent = new Date().getFullYear();
