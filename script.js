@@ -1,137 +1,149 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- 1. The 3D scene (Three.js) ---------- */
-const canvas = document.getElementById("scene");
-const photo = document.getElementById("photo");
-let renderer = null;
-try {
-    if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-} catch (e) { renderer = null; }
-
-if (!renderer) {
-    canvas.remove(); // page still works without 3D
+/* ---------- 1. Loader (counts to 100, then slides away) ---------- */
+const loader = document.getElementById("loader");
+const countEl = document.getElementById("count");
+let loaderGone = false;
+function hideLoader() {
+    if (loaderGone) return;
+    loaderGone = true;
+    loader.classList.add("done");
+    setTimeout(() => loader.remove(), 900);
+}
+if (reduceMotion) {
+    hideLoader();
 } else {
-    const BLUE = 0x6c93ff, AMBER = 0xffb454, CAM_Z = 9;
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
-    camera.position.z = CAM_Z;
-
-    const rig = new THREE.Group();   // everything around the photo
-    scene.add(rig);
-
-    const core = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(2.3, 1),
-        new THREE.MeshBasicMaterial({ color: BLUE, wireframe: true, transparent: true, opacity: 0.32 })
-    );
-    rig.add(core);
-
-    [3.1, 3.9].forEach((radius, i) => {
-        const ring = new THREE.Mesh(
-            new THREE.TorusGeometry(radius, 0.012, 8, 180),
-            new THREE.MeshBasicMaterial({ color: i ? AMBER : BLUE, transparent: true, opacity: 0.55 })
-        );
-        ring.rotation.x = Math.PI / 2 + (i ? 0.5 : -0.35);
-        ring.rotation.y = i ? 0.3 : -0.2;
-        rig.add(ring);
-    });
-
-    function labelSprite(text, color) {
-        const c = document.createElement("canvas");
-        c.width = 256; c.height = 64;
-        const g = c.getContext("2d");
-        g.font = "600 30px sans-serif";
-        g.textAlign = "center";
-        g.fillStyle = color;
-        g.fillText(text, 128, 42);
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-        sprite.scale.set(1.8, 0.45, 1);
-        sprite.position.y = 0.4;
-        return sprite;
-    }
-
-    const orbit = new THREE.Group();
-    rig.add(orbit);
-    const nodes = [["React", "#6c93ff"], ["Node.js", "#ffb454"], ["MongoDB", "#6c93ff"], ["Express", "#ffb454"], ["JWT", "#6c93ff"], ["Gemini AI", "#ffb454"], ["Git", "#6c93ff"]];
-    nodes.forEach(([name, color], i) => {
-        const angle = (i / nodes.length) * Math.PI * 2;
-        const node = new THREE.Group();
-        node.position.set(Math.cos(angle) * 3.5, Math.sin(angle * 2) * 0.9, Math.sin(angle) * 3.5);
-        node.add(new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 16), new THREE.MeshBasicMaterial({ color })));
-        node.add(labelSprite(name, color));
-        orbit.add(node);
-    });
-
-    const count = window.innerWidth < 700 ? 500 : 1400;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 30;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 22;
-        positions[i * 3 + 2] = Math.random() * 16 - 10;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const stars = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x9fb4ff, size: 0.035, transparent: true, opacity: 0.7 }));
-    scene.add(stars);
-
-    function resize() {
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight, false);
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    let mx = 0, my = 0;
-    window.addEventListener("mousemove", (e) => {
-        mx = e.clientX / window.innerWidth - 0.5;
-        my = e.clientY / window.innerHeight - 0.5;
-    });
-
-    // Keep the 3D rig centred on the profile photo, whatever the screen size
-    const halfH = Math.tan(THREE.MathUtils.degToRad(30)) * CAM_Z;
-    function followPhoto() {
-        const r = photo.getBoundingClientRect();
-        const nx = ((r.left + r.width / 2) / window.innerWidth) * 2 - 1;
-        const ny = -(((r.top + r.height / 2) / window.innerHeight) * 2 - 1);
-        rig.position.set(nx * halfH * camera.aspect, ny * halfH, 0);
-        const unitsPerPx = (2 * halfH) / window.innerHeight;
-        rig.scale.setScalar((r.width * unitsPerPx) / 3.2);
-    }
-
-    function animate() {
-        requestAnimationFrame(animate);
-        followPhoto();
-        if (!reduceMotion) {
-            core.rotation.y += 0.004;
-            core.rotation.x += 0.002;
-            orbit.rotation.y += 0.004;
-            stars.rotation.y += 0.0004;
-        }
-        rig.rotation.y += (mx * 0.6 - rig.rotation.y) * 0.05;
-        rig.rotation.x += (my * 0.4 - rig.rotation.x) * 0.05;
-        stars.position.z = window.scrollY * 0.002;
-        stars.position.y = window.scrollY * 0.004;
-        renderer.render(scene, camera);
-    }
-    animate();
+    const start = performance.now();
+    (function tick(now) {
+        const p = Math.min((now - start) / 900, 1);
+        countEl.textContent = Math.round(p * 100);
+        if (p < 1) requestAnimationFrame(tick); else setTimeout(hideLoader, 150);
+    })(start);
+    setTimeout(hideLoader, 2500); // safety: never get stuck
 }
 
-/* ---------- 2. 3D tilt on cards (follows your mouse) ---------- */
-document.querySelectorAll(".tilt").forEach((card) => {
-    const strength = Number(card.dataset.tilt || 6);
-    card.addEventListener("mousemove", (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty("--mx", (x + 0.5) * 100 + "%");
-        card.style.setProperty("--my", (y + 0.5) * 100 + "%");
-        if (!reduceMotion) card.style.transform = `perspective(1000px) rotateX(${-y * strength}deg) rotateY(${x * strength * 1.2}deg)`;
-    });
-    card.addEventListener("mouseleave", () => { card.style.transform = ""; });
-});
+/* ---------- 2. Mobile menu ---------- */
+const menu = document.getElementById("menu");
+const menuBtn = document.getElementById("menuBtn");
+function setMenu(open) {
+    menu.classList.toggle("open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.innerHTML = open ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-bars"></i>';
+}
+menuBtn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
 
-/* ---------- 3. Contact form (sends to your Gmail) ---------- */
+/* ---------- 3. The 3D tech stack (Three.js) ---------- */
+const stage = document.getElementById("stage");
+const canvas = document.getElementById("scene");
+let renderer = null;
+try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch (e) { renderer = null; }
+
+if (!renderer) {
+    stage.querySelector(".stage-hint").textContent = "3D is not supported on this device";
+} else {
+    const INK = "#14122b";
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+    sun.position.set(4, 8, 6);
+    scene.add(sun);
+
+    const tower = new THREE.Group();
+    scene.add(tower);
+
+    const layers = [
+        ["React.js", "#ffd23f"],
+        ["Node + Express", "#cfc4ff"],
+        ["MongoDB", "#ff6b57"],
+        ["Gemini AI + JWT", "#ffffff"]
+    ];
+    const H = 0.62, W = 3.2, GAP = 0.14;
+
+    function sideMaterial(label, color) {
+        const c = document.createElement("canvas");
+        c.width = 1024; c.height = 200;
+        const g = c.getContext("2d");
+        g.fillStyle = color;
+        g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = INK;
+        g.font = "800 112px Arial, sans-serif";
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(label, c.width / 2, c.height / 2 + 6);
+        return new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c) });
+    }
+
+    const slabs = layers.map(([label, color], i) => {
+        const flat = new THREE.MeshLambertMaterial({ color });
+        const side = sideMaterial(label, color);
+        const geo = new THREE.BoxGeometry(W, H, W);
+        const mesh = new THREE.Mesh(geo, [side, side, flat, flat, side, side]);
+        mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x14122b })));
+        const baseY = ((layers.length - 1) / 2 - i) * (H + GAP);
+        mesh.userData.baseY = baseY;
+        mesh.position.y = baseY;
+        tower.add(mesh);
+        return mesh;
+    });
+
+    // playful floating shapes
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.2, 16, 40), new THREE.MeshLambertMaterial({ color: 0xffd23f }));
+    ring.position.set(-3, 1.8, 0.5);
+    const gem = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshLambertMaterial({ color: 0xff6b57 }));
+    gem.position.set(3, -1.6, 0.8);
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshLambertMaterial({ color: 0xcfc4ff }));
+    cube.position.set(2.8, 2.2, -0.5);
+    scene.add(ring, gem, cube);
+
+    function resize() {
+        const w = stage.clientWidth, h = stage.clientHeight;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // pull the camera back on narrow stages so the whole tower always fits
+        camera.position.set(0, 3.4, Math.max(15, 15 * (1.15 / camera.aspect)));
+        camera.lookAt(0, 0, 0);
+        camera.updateProjectionMatrix();
+    }
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    let mx = 0, my = 0, visible = true;
+    stage.addEventListener("mousemove", (e) => {
+        const r = stage.getBoundingClientRect();
+        mx = (e.clientX - r.left) / r.width - 0.5;
+        my = (e.clientY - r.top) / r.height - 0.5;
+    });
+    stage.addEventListener("mouseleave", () => { mx = 0; my = 0; });
+    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(stage);
+
+    let spin = 0;
+    function frame() {
+        requestAnimationFrame(frame);
+        if (!visible) return;
+        if (!reduceMotion) spin += 0.006;
+        // scroll explodes the stack apart, then it closes again when you scroll back
+        const p = Math.min(Math.max(window.scrollY / (window.innerHeight * 0.8), 0), 1);
+        slabs.forEach((s, i) => { s.position.y = s.userData.baseY * (1 + p * 0.9); });
+        tower.rotation.y += ((spin + mx * 1.4) - tower.rotation.y) * 0.08;
+        tower.rotation.x += (my * 0.3 - tower.rotation.x) * 0.08;
+        ring.rotation.x += 0.012; ring.rotation.y += 0.008;
+        gem.rotation.y += 0.015; gem.rotation.x += 0.01;
+        cube.rotation.x += 0.01; cube.rotation.z += 0.012;
+        renderer.render(scene, camera);
+    }
+    frame();
+}
+
+/* ---------- 4. Project cards rise into view ---------- */
+const revealer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach((el) => revealer.observe(el));
+
+/* ---------- 5. Contact form (sends to your Gmail) ---------- */
 const form = document.getElementById("contactForm");
 const statusText = document.getElementById("formStatus");
 const sendBtn = document.getElementById("sendBtn");
@@ -154,12 +166,12 @@ form.addEventListener("submit", async (event) => {
     sendBtn.textContent = "Send message";
 });
 
-/* ---------- 4. Nav highlight and footer year ---------- */
-const navLinks = document.querySelectorAll(".navLink");
+/* ---------- 6. Nav highlight and footer year ---------- */
+const navLinks = document.querySelectorAll(".navLink:not(.cta)");
 const watcher = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
         if (entry.isIntersecting) navLinks.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + entry.target.id));
     });
 }, { rootMargin: "-40% 0px -55% 0px" });
-document.querySelectorAll("#skills, #projects, #contact").forEach((s) => watcher.observe(s));
+document.querySelectorAll("#about, #skills, #projects").forEach((s) => watcher.observe(s));
 document.getElementById("year").textContent = new Date().getFullYear();
