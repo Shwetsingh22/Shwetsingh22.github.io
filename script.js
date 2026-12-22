@@ -46,13 +46,12 @@ window.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(fals
 window.addEventListener("resize", () => { if (window.innerWidth > 860) setMenu(false); });
 
 const bar = document.getElementById("progress");
-const hero = document.getElementById("top");
-let heroP = 0;
+let scrollP = 0; // 0 at the top, 1 after one screen of scrolling
 function onScroll() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
     nav.classList.toggle("scrolled", window.scrollY > 24);
-    heroP = clamp(window.scrollY / Math.max(hero.offsetHeight, 1));
+    scrollP = clamp(window.scrollY / Math.max(window.innerHeight * 0.9, 1));
 }
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
@@ -108,7 +107,7 @@ document.querySelectorAll(".acc-head").forEach((head) => {
     });
 });
 
-/* 8. Gentle 3D tilt on the project previews */
+/* 8. Gentle tilt on the project previews */
 if (window.matchMedia("(hover: hover)").matches && !reduceMotion) {
     document.querySelectorAll(".tilt").forEach((f) => {
         f.addEventListener("mousemove", (e) => {
@@ -144,133 +143,226 @@ form.addEventListener("submit", async (event) => {
 });
 document.getElementById("year").textContent = new Date().getFullYear();
 
-/* 10. Hero 3D: a network of connected nodes with data signals moving along it */
+/* 10. Hero 3D: "The Stack", four machined layers lit by a studio environment */
 const canvas = document.getElementById("scene");
+const stage = document.getElementById("stage");
 let renderer = null;
-try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch (e) { renderer = null; }
+try { if (window.THREE) renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" }); } catch (e) { renderer = null; }
 
 if (!renderer) {
     canvas.remove();
 } else {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const C = (hex) => new THREE.Color(hex).convertSRGBToLinear(); // colours as we see them on screen
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.z = 10;
-    const halfH = Math.tan(THREE.MathUtils.degToRad(22.5)) * 10;
-    const R = 1.6;
-    const small = window.innerWidth < 700;
+    scene.fog = new THREE.Fog(0x08090b, 12, 26);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    const CAM = new THREE.Vector3(0, 6.6, 9.2);
+    camera.position.copy(CAM);
+    const target = new THREE.Vector3(0, 0, 0);
 
-    function dot() {
+    /* Studio lighting: a small scene of bright panels turned into reflections */
+    function makeEnvironment() {
+        const env = new THREE.Scene();
+        env.add(new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.015, 0.016, 0.02), side: THREE.BackSide })));
+        const panel = (w, h, color, x, y, z) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+            m.position.set(x, y, z);
+            m.lookAt(0, 0, 0);
+            env.add(m);
+        };
+        panel(14, 6, new THREE.Color(5.5, 5.5, 5.8), -6, 11, 7);      // large soft key light
+        panel(2.5, 16, new THREE.Color(4.5, 4.5, 4.8), 13, 2, 3);      // tall strip on the right
+        panel(12, 3, new THREE.Color(3.2, 0.9, 0.45), -11, -3, 6); // warm vermilion bounce, low left
+        panel(18, 5, new THREE.Color(1.1, 1.25, 1.7), 0, 5, -14);  // cool fill behind
+        return env;
+    }
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(makeEnvironment(), 0.03).texture;
+    pmrem.dispose();
+
+    const key = new THREE.DirectionalLight(0xffffff, 0.55);
+    key.position.set(-4, 8, 6);
+    scene.add(key);
+    const underglow = new THREE.PointLight(0xff5a36, 1.6, 14);
+    underglow.position.set(0, -3.5, 1);
+    scene.add(underglow);
+
+    /* Slab geometry: rounded rectangle, extruded with a real bevel so edges catch light */
+    function slabGeometry(w, d, t, r) {
+        const s = new THREE.Shape();
+        const x = -w / 2, y = -d / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+        s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+        s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+        const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 5, curveSegments: 18 });
+        g.center();
+        g.rotateX(-Math.PI / 2);
+        return g;
+    }
+    const W = 3.6, D = 2.3, T = 0.2;
+    const geo = slabGeometry(W, D, T, 0.24);
+    const topY = (T + 0.07) / 2 + 0.004;
+
+    const mats = [
+        new THREE.MeshPhysicalMaterial({ color: C(0xff4a22), metalness: 0.35, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25 }),
+        new THREE.MeshStandardMaterial({ color: C(0xc9ccd3), metalness: 1, roughness: 0.3 }),
+        new THREE.MeshStandardMaterial({ color: C(0x2b2e34), metalness: 0.9, roughness: 0.36 }),
+        new THREE.MeshPhysicalMaterial({ color: C(0x0c0d10), metalness: 0.6, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06 })
+    ];
+
+    /* Engraved artwork drawn on each top face */
+    function rr(g, x, y, w, h, r) {
+        g.beginPath();
+        g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    }
+    function artwork(kind, title, sub, ink, accent) {
         const c = document.createElement("canvas");
-        c.width = c.height = 64;
+        c.width = 1024; c.height = 656;
         const g = c.getContext("2d");
-        g.beginPath(); g.arc(32, 32, 30, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill();
-        return new THREE.CanvasTexture(c);
+        const mono = "600 46px ui-monospace, Menlo, Consolas, monospace";
+        g.fillStyle = ink; g.font = mono; g.textBaseline = "top";
+        g.fillText(title, 60, 56);
+        g.globalAlpha = 0.7; g.font = "400 29px ui-monospace, Menlo, Consolas, monospace";
+        g.fillText(sub, 60, 120);
+        g.globalAlpha = 1;
+        g.strokeStyle = ink; g.lineWidth = 3; g.lineCap = "round";
+        if (kind === "ui") {
+            [0, 1, 2].forEach((i) => { rr(g, 60 + i * 300, 200, 270, 190, 18); g.stroke(); g.fillStyle = ink; g.globalAlpha = 0.35; g.fillRect(84 + i * 300, 226, 120, 14); g.fillRect(84 + i * 300, 258, 190, 10); g.globalAlpha = 1; });
+            rr(g, 60, 440, 200, 64, 14); g.fillStyle = ink; g.fill();
+            g.fillStyle = accent; g.fillRect(300, 470, 300, 10);
+        } else if (kind === "api") {
+            g.font = "500 31px ui-monospace, Menlo, Consolas, monospace";
+            [["GET", "/api/auth/me", "200"], ["POST", "/api/chat", "201"], ["GET", "/api/notices", "200"], ["PUT", "/api/profile", "200"]].forEach(([m, p, s], i) => {
+                const y = 205 + i * 92;
+                g.fillStyle = accent; g.fillText(m, 60, y);
+                g.fillStyle = ink; g.fillText(p, 190, y);
+                g.globalAlpha = 0.65; g.fillText(s, 800, y); g.globalAlpha = 1;
+                g.globalAlpha = 0.22; g.beginPath(); g.moveTo(60, y + 58); g.lineTo(960, y + 58); g.stroke(); g.globalAlpha = 1;
+            });
+        } else if (kind === "db") {
+            [0, 1, 2].forEach((i) => {
+                const cx = 200 + i * 300, cy = 340;
+                g.beginPath(); g.ellipse(cx, cy - 70, 100, 34, 0, 0, Math.PI * 2); g.stroke();
+                g.beginPath(); g.moveTo(cx - 100, cy - 70); g.lineTo(cx - 100, cy + 70); g.ellipse(cx, cy + 70, 100, 34, 0, Math.PI, 0, true); g.lineTo(cx + 100, cy - 70); g.stroke();
+                g.beginPath(); g.ellipse(cx, cy, 100, 34, 0, 0, Math.PI); g.stroke();
+            });
+            g.fillStyle = accent; g.fillRect(60, 520, 140, 10);
+        } else {
+            const pts = [[150, 330], [330, 230], [330, 440], [540, 330], [740, 240], [740, 430], [900, 340]];
+            const links = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [1, 2]];
+            g.globalAlpha = 0.55;
+            links.forEach(([a, b]) => { g.beginPath(); g.moveTo(pts[a][0], pts[a][1]); g.lineTo(pts[b][0], pts[b][1]); g.stroke(); });
+            g.globalAlpha = 1;
+            pts.forEach(([x, y], i) => { g.beginPath(); g.arc(x, y, i === 3 ? 26 : 16, 0, Math.PI * 2); g.fillStyle = i === 3 ? accent : ink; g.fill(); });
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return tex;
     }
-    const dotTex = dot();
+    const layers = [
+        { kind: "ui", title: "Interface", sub: "React.js, Vite, Tailwind CSS", ink: "#14100e", accent: "#ffffff", rot: -0.1, dx: 0.1 },
+        { kind: "api", title: "API", sub: "Node.js, Express.js, JWT", ink: "#15171b", accent: "#d63a17", rot: 0.09, dx: -0.14 },
+        { kind: "db", title: "Database", sub: "MongoDB, Cloudinary", ink: "#e9e8e4", accent: "#ff5a36", rot: -0.06, dx: 0.12 },
+        { kind: "ai", title: "AI", sub: "Google Gemini API", ink: "#e9e8e4", accent: "#ff5a36", rot: 0.12, dx: -0.1 }
+    ];
 
-    // nodes on a sphere (golden-angle spiral)
-    const N = small ? 170 : 260;
-    const nodes = [];
-    for (let i = 0; i < N; i++) {
-        const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
-        const k = R * (0.97 + Math.random() * 0.06);
-        nodes.push(new THREE.Vector3(Math.cos(th) * r * k, y * k, Math.sin(th) * r * k));
-    }
-    // connect each node to its 3 nearest neighbours
-    const edges = [], seen = new Set();
-    nodes.forEach((a, i) => {
-        const near = nodes.map((b, j) => [j, a.distanceToSquared(b)]).filter((x) => x[0] !== i).sort((p, q) => p[1] - q[1]).slice(0, 3);
-        near.forEach(([j]) => { const key = i < j ? i + "-" + j : j + "-" + i; if (!seen.has(key)) { seen.add(key); edges.push([i, j]); } });
+    const tower = new THREE.Group();
+    scene.add(tower);
+    const slabs = layers.map((L, i) => {
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(geo, mats[i]));
+        const label = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.92, D * 0.92 * 0.82 * 1.22), new THREE.MeshBasicMaterial({ map: artwork(L.kind, L.title, L.sub, L.ink, L.accent), transparent: true, depthWrite: false, toneMapped: false }));
+        label.rotation.x = -Math.PI / 2;
+        label.position.y = topY;
+        g.add(label);
+        g.rotation.y = L.rot;
+        tower.add(g);
+        return g;
     });
-    const globe = new THREE.Group();
-    scene.add(globe);
 
-    const linePos = new Float32Array(edges.length * 6);
-    edges.forEach(([a, b], e) => { nodes[a].toArray(linePos, e * 6); nodes[b].toArray(linePos, e * 6 + 3); });
-    const lg = new THREE.BufferGeometry();
-    lg.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x6f8fc7, transparent: true, opacity: 0.32 });
-    globe.add(new THREE.LineSegments(lg, lineMat));
+    /* thin blueprint lines joining the corners of neighbouring layers */
+    const corners = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([sx, sz]) => new THREE.Vector3(sx * (W / 2 - 0.3), 0, sz * (D / 2 - 0.3)));
+    const lineGeo = new THREE.BufferGeometry();
+    const linePos = new Float32Array((slabs.length - 1) * 4 * 6);
+    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
+    tower.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: 0x8ea0bd, transparent: true, opacity: 0.45 })));
 
-    const np = new Float32Array(N * 3);
-    nodes.forEach((v, i) => v.toArray(np, i * 3));
-    const ng = new THREE.BufferGeometry();
-    ng.setAttribute("position", new THREE.BufferAttribute(np, 3));
-    globe.add(new THREE.Points(ng, new THREE.PointsMaterial({ color: 0xb9c6de, size: 0.06, map: dotTex, transparent: true, alphaTest: 0.2, depthWrite: false })));
-
-    const hubIdx = Array.from({ length: 14 }, () => Math.floor(Math.random() * N));
-    const hp = new Float32Array(hubIdx.length * 3);
-    hubIdx.forEach((n, i) => nodes[n].toArray(hp, i * 3));
-    const hg = new THREE.BufferGeometry();
-    hg.setAttribute("position", new THREE.BufferAttribute(hp, 3));
-    globe.add(new THREE.Points(hg, new THREE.PointsMaterial({ color: 0xc9a96a, size: 0.14, map: dotTex, transparent: true, alphaTest: 0.2, depthWrite: false })));
-
-    // signals travelling along the connections
-    const SIG = 9;
-    const sigData = Array.from({ length: SIG }, () => ({ e: Math.floor(Math.random() * edges.length), t: Math.random(), s: 0.004 + Math.random() * 0.006 }));
-    const sp = new Float32Array(SIG * 3);
-    const sg = new THREE.BufferGeometry();
-    sg.setAttribute("position", new THREE.BufferAttribute(sp, 3));
-    globe.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.11, map: dotTex, transparent: true, alphaTest: 0.2, depthWrite: false })));
-
-    // thin orbit rings
-    const rings = new THREE.Group();
-    [2.25, 2.7].forEach((rad, k) => {
-        const pts = [];
-        for (let i = 0; i <= 160; i++) { const a = (i / 160) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * rad, 0, Math.sin(a) * rad)); }
-        const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: k ? 0xc9a96a : 0x6f8fc7, transparent: true, opacity: 0.16 }));
-        ring.rotation.x = 1.1 + k * 0.5; ring.rotation.z = k * 0.6;
-        rings.add(ring);
-    });
-    globe.add(rings);
-
-    // faint dust far behind
-    const dp = new Float32Array((small ? 200 : 520) * 3);
-    for (let i = 0; i < dp.length; i += 3) { dp[i] = (Math.random() - 0.5) * 26; dp[i + 1] = (Math.random() - 0.5) * 16; dp[i + 2] = -2 - Math.random() * 8; }
-    const dg = new THREE.BufferGeometry();
-    dg.setAttribute("position", new THREE.BufferAttribute(dp, 3));
-    scene.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0x8d95a3, size: 0.025, transparent: true, opacity: 0.5 })));
+    /* ground: faint technical grid and a warm pool of light */
+    const grid = new THREE.GridHelper(22, 44, 0x2a2e36, 0x171a20);
+    grid.position.y = -3.9;
+    grid.material.transparent = true; grid.material.opacity = 0.45;
+    scene.add(grid);
+    const gc = document.createElement("canvas"); gc.width = gc.height = 256;
+    const gg = gc.getContext("2d");
+    const grad = gg.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grad.addColorStop(0, "rgba(255,90,54,0.28)"); grad.addColorStop(1, "rgba(255,90,54,0)");
+    gg.fillStyle = grad; gg.fillRect(0, 0, 256, 256);
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(gc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    glow.rotation.x = -Math.PI / 2;
+    glow.position.y = -3.88;
+    scene.add(glow);
 
     function resize() {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2));
         renderer.setSize(window.innerWidth, window.innerHeight, false);
         camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
     }
     window.addEventListener("resize", resize);
     resize();
 
-    let mx = 0, my = 0, t = 0;
+    let mx = 0, my = 0, t = 0, vx = 0, vy = 0;
     window.addEventListener("mousemove", (e) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; }, { passive: true });
+    const tmp = new THREE.Vector3();
 
     function frame() {
         requestAnimationFrame(frame);
-        const alpha = clamp(1 - heroP * 1.15);
+        const w = window.innerWidth, h = window.innerHeight;
+        const r = stage.getBoundingClientRect();
+        const alpha = clamp(r.bottom / (h * 0.5)) * clamp((h - r.top) / (h * 0.3));
         canvas.style.opacity = alpha;
-        if (alpha <= 0 || document.hidden) return;
-        if (!reduceMotion) t += 0.0016;
+        if (alpha <= 0.01 || document.hidden) return;
+        if (!reduceMotion) t += 0.012;
 
-        const w = window.innerWidth, h = window.innerHeight, narrow = w < 1000;
-        const fx = narrow ? 0.5 : 0.74, fy = narrow ? 0.68 : 0.5;
-        const upp = (2 * halfH) / h;
-        const px = narrow ? Math.min(w * 0.86, h * 0.46) : Math.min(w * 0.44, h * 0.8);
-        globe.position.set((fx * 2 - 1) * halfH * camera.aspect, -(fy * 2 - 1) * halfH + heroP * 1.2, 0);
-        globe.scale.setScalar(((px * upp) / (R * 2.2)) * (1 + heroP * 0.25));
+        // place the 3D scene exactly inside the stage box on the page
+        const fx = (r.left + r.width / 2) / w, fy = (r.top + r.height / 2) / h;
+        camera.setViewOffset(w, h, (0.5 - fx) * w, (0.5 - fy) * h, w, h);
+        const dist = CAM.length();
+        const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
+        const sW = ((r.width * 0.98) / w) * (visH * camera.aspect) / 4.7;
+        const sH = ((r.height * 0.96) / h) * visH / 5.9;
+        tower.scale.setScalar(Math.min(sW, sH));
 
-        globe.rotation.y += ((t * 60 + heroP * 1.6 + mx * 0.7) - globe.rotation.y) * 0.05;
-        globe.rotation.x += ((0.25 + heroP * 0.5 + my * 0.4) - globe.rotation.x) * 0.05;
-        rings.rotation.y += reduceMotion ? 0 : 0.0016;
-        lineMat.opacity = 0.26 + Math.sin(t * 40) * 0.06;
-
-        sigData.forEach((s, i) => {
-            if (!reduceMotion) s.t += s.s;
-            if (s.t >= 1) { s.t = 0; s.e = Math.floor(Math.random() * edges.length); }
-            const [a, b] = edges[s.e];
-            sp[i * 3] = nodes[a].x + (nodes[b].x - nodes[a].x) * s.t;
-            sp[i * 3 + 1] = nodes[a].y + (nodes[b].y - nodes[a].y) * s.t;
-            sp[i * 3 + 2] = nodes[a].z + (nodes[b].z - nodes[a].z) * s.t;
+        // the layers drift apart as you scroll, and the stack turns with your mouse
+        const gap = 0.92 + scrollP * 0.8;
+        vx += ((mx * 0.8) - vx) * 0.05;
+        vy += ((my * 0.35) - vy) * 0.05;
+        tower.rotation.y = -0.5 + Math.sin(t * 0.5) * 0.14 + vx + scrollP * 0.7;
+        tower.rotation.x = vy * 0.5;
+        slabs.forEach((s, i) => {
+            s.position.y = ((slabs.length - 1) / 2 - i) * gap + Math.sin(t * 1.1 + i * 1.3) * 0.045;
+            s.position.x = layers[i].dx;
         });
-        sg.attributes.position.needsUpdate = true;
+        let n = 0;
+        for (let i = 0; i < slabs.length - 1; i++) {
+            corners.forEach((c) => {
+                [i, i + 1].forEach((k) => {
+                    tmp.copy(c).applyAxisAngle(THREE.Object3D.DefaultUp, layers[k].rot);
+                    linePos[n++] = tmp.x + layers[k].dx; linePos[n++] = slabs[k].position.y; linePos[n++] = tmp.z;
+                });
+            });
+        }
+        lineGeo.attributes.position.needsUpdate = true;
+        underglow.intensity = 1.4 + Math.sin(t) * 0.2;
+
+        camera.position.set(CAM.x + mx * 0.6, CAM.y - my * 0.4, CAM.z);
+        camera.lookAt(target);
         renderer.render(scene, camera);
     }
     frame();
